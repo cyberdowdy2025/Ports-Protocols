@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ports & Protocol Security Training</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(15, 32, 39, 0.95);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #00ff88;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: #00ff88;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            padding: 15px 25px;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .stat-label {
+            color: #00ff88;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #ffffff;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .scenario-box {
+            background: rgba(0, 255, 136, 0.05);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            min-height: 150px;
+        }
+
+        .scenario-title {
+            color: #00ff88;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .scenario-text {
+            color: #ffffff;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            color: #ffffff;
+            padding: 15px;
+            font-size: 1em;
+            font-family: 'Courier New', monospace;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            background: rgba(0, 255, 136, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .option-btn:active {
+            transform: translateY(0);
+        }
+
+        .feedback-box {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-box.correct {
+            border-color: #00ff88;
+            background: rgba(0, 255, 136, 0.15);
+        }
+
+        .feedback-box.incorrect {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.15);
+        }
+
+        .feedback-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .feedback-box.correct .feedback-title {
+            color: #00ff88;
+        }
+
+        .feedback-box.incorrect .feedback-title {
+            color: #ff4444;
+        }
+
+        .feedback-text {
+            color: #ffffff;
+            font-size: 1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .next-btn {
+            background: #00ff88;
+            border: none;
+            color: #0f2027;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto 0;
+        }
+
+        .next-btn:hover {
+            background: #00cc6a;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .game-complete {
+            text-align: center;
+            display: none;
+        }
+
+        .game-complete.show {
+            display: block;
+        }
+
+        .complete-title {
+            color: #00ff88;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .complete-text {
+            color: #ffffff;
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background: #00ff88;
+            border: none;
+            color: #0f2027;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: #00cc6a;
+            transform: scale(1.05);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 255, 136, 0.2);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00ff88;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ PORTS & PROTOCOL SECURITY TRAINING ⚡</h1>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">LEVEL</div>
+                <div class="stat-value" id="levelDisplay">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">SCORE</div>
+                <div class="stat-value" id="scoreDisplay">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">CORRECT</div>
+                <div class="stat-value" id="correctDisplay">0</div>
+            </div>
+        </div>
+
+        <div id="gameArea">
+            <div class="scenario-box">
+                <div class="scenario-title" id="scenarioTitle">SCENARIO LOADING...</div>
+                <div class="scenario-text" id="scenarioText"></div>
+                <div class="options-grid" id="optionsGrid"></div>
+            </div>
+
+            <div class="feedback-box" id="feedbackBox">
+                <div class="feedback-title" id="feedbackTitle"></div>
+                <div class="feedback-text" id="feedbackText"></div>
+                <button class="next-btn" id="nextBtn">NEXT LEVEL →</button>
+            </div>
+        </div>
+
+        <div class="game-complete" id="gameComplete">
+            <div class="complete-title">🎯 TRAINING COMPLETE! 🎯</div>
+            <div class="complete-text" id="completeText"></div>
+            <button class="restart-btn" id="restartBtn">START NEW TRAINING SESSION</button>
+        </div>
+    </div>
+
+    <script>
+        const scenarios = [
+            {
+                title: "Secure Web Traffic",
+                description: "A user is accessing their online banking website. The connection shows a padlock icon in the browser, indicating encrypted communication. Which port is being used?",
+                correct: "443",
+                explanation: "HTTPS (Port 443) provides encrypted web traffic using SSL/TLS. This is essential for secure communications like online banking, ensuring data confidentiality and integrity."
+            },
+            {
+                title: "Unsecured Web Server",
+                description: "A legacy internal website is still running without encryption. Users access it through their browser but see 'Not Secure' warnings. Which port is this service using?",
+                correct: "80",
+                explanation: "HTTP (Port 80) transmits data in plain text without encryption. This is insecure for sensitive data and should be replaced with HTTPS whenever possible."
+            },
+            {
+                title: "Remote Server Administration",
+                description: "A system administrator needs to securely manage a Linux server remotely with encrypted terminal access. Which port should they use?",
+                correct: "22",
+                explanation: "SSH (Port 22) provides secure, encrypted remote shell access. It's the standard for secure server administration and replaces insecure protocols like Telnet."
+            },
+            {
+                title: "Legacy Remote Access",
+                description: "An old network device only supports unencrypted remote terminal access. Security auditors flag this as a critical vulnerability. Which port is being used?",
+                correct: "23",
+                explanation: "Telnet (Port 23) sends all data, including passwords, in plain text. This is extremely insecure and should be replaced with SSH for any remote access needs."
+            },
+            {
+                title: "File Transfer Setup",
+                description: "A company needs to transfer large files to clients. They set up a server that requires username/password authentication but transmits data unencrypted. Which port is this?",
+                correct: "21",
+                explanation: "FTP (Port 21) provides file transfer capabilities but lacks encryption. Credentials and data are sent in plain text. SFTP or FTPS should be used instead for security."
+            },
+            {
+                title: "Email Retrieval - Download",
+                description: "An email client is configured to download messages from the server and delete them from the server after retrieval. Which port is typically used for this older protocol?",
+                correct: "110",
+                explanation: "POP3 (Port 110) downloads emails to a local device and typically removes them from the server. It's simpler than IMAP but less flexible for multi-device access."
+            },
+            {
+                title: "Email Retrieval - Sync",
+                description: "A user wants to access their email from multiple devices (phone, laptop, tablet) and keep everything synchronized. Which port should their email client use?",
+                correct: "143",
+                explanation: "IMAP (Port 143) keeps emails on the server and synchronizes across devices. This allows access from multiple locations while maintaining a single source of truth."
+            },
+            {
+                title: "Sending Outgoing Mail",
+                description: "An email server is configured to accept outgoing messages from authenticated users and relay them to recipient servers. Which port handles this outbound traffic?",
+                correct: "25",
+                explanation: "SMTP (Port 25) is used for sending email between servers and from clients to servers. It handles the routing and delivery of outgoing messages across the internet."
+            },
+            {
+                title: "Domain Name Resolution",
+                description: "When a user types a website address, a query is sent to translate the domain name into an IP address. Which port handles these queries?",
+                correct: "53",
+                explanation: "DNS (Port 53) translates human-readable domain names into IP addresses. It's fundamental to internet functionality, acting as the internet's phone book."
+            },
+            {
+                title: "Windows Remote Desktop",
+                description: "An IT support technician needs to remotely access a user's Windows desktop to troubleshoot an issue. Which port enables this graphical remote connection?",
+                correct: "3389",
+                explanation: "RDP (Port 3389) allows remote desktop access to Windows machines. It provides full graphical interface access and is commonly used for remote support and administration."
+            },
+            {
+                title: "E-commerce Checkout",
+                description: "A customer is entering credit card information on an online store. The payment page shows 'Secure' with encryption enabled. Which port protects this transaction?",
+                correct: "443",
+                explanation: "HTTPS (Port 443) encrypts sensitive data like credit card information during transmission, protecting it from interception and ensuring secure e-commerce transactions."
+            },
+            {
+                title: "Public Website Hosting",
+                description: "A company hosts a public informational website with no login or sensitive data. They use basic web hosting without SSL certificates. Which port serves this content?",
+                correct: "80",
+                explanation: "HTTP (Port 80) is acceptable for public, non-sensitive content. However, modern best practices recommend HTTPS for all websites to ensure authenticity and prevent tampering."
+            },
+            {
+                title: "Secure File Transfer",
+                description: "A developer needs to securely upload code to a production server using encrypted authentication and transfer. Which port provides this secure channel?",
+                correct: "22",
+                explanation: "SSH (Port 22) enables SFTP (SSH File Transfer Protocol), providing encrypted file transfers with strong authentication, making it ideal for secure deployments."
+            },
+            {
+                title: "IoT Device Configuration",
+                description: "An old IoT device requires initial setup through a direct terminal connection that sends configuration commands in plain text. Which port does it use?",
+                correct: "23",
+                explanation: "Telnet (Port 23) is sometimes used in legacy IoT devices for configuration. This is a security risk, and such devices should be isolated or replaced with secure alternatives."
+            },
+            {
+                title: "Automated File Sync",
+                description: "A backup system automatically transfers files to an offsite server nightly. The system uses an older protocol without built-in encryption. Which port is configured?",
+                correct: "21",
+                explanation: "FTP (Port 21) is often used in legacy backup systems. For security, these should be upgraded to SFTP or use VPN tunnels to encrypt the FTP traffic."
+            },
+            {
+                title: "Mobile Email Access",
+                description: "A user sets up email on their smartphone and wants messages to stay on the server so they can also access them from their computer. Which port should they configure?",
+                correct: "143",
+                explanation: "IMAP (Port 143) is ideal for multi-device email access as it keeps messages synchronized on the server, allowing seamless access from any device."
+            },
+            {
+                title: "Email Server Communication",
+                description: "Two email servers need to exchange messages between different organizations. Which port do they use to communicate with each other?",
+                correct: "25",
+                explanation: "SMTP (Port 25) is used for server-to-server email transfer. Mail servers use this port to relay messages across the internet to their destinations."
+            },
+            {
+                title: "Website Load Balancing",
+                description: "A high-traffic website uses multiple servers behind a load balancer. The load balancer checks server health by making requests. Which port does it query for HTTPS sites?",
+                correct: "443",
+                explanation: "HTTPS (Port 443) is used for health checks on secure websites. Load balancers verify server availability by making HTTPS requests to ensure proper SSL/TLS functionality."
+            },
+            {
+                title: "Network Troubleshooting",
+                description: "A network administrator is diagnosing connectivity issues and needs to verify that name resolution is working properly. Which port should they test?",
+                correct: "53",
+                explanation: "DNS (Port 53) must be accessible for name resolution. Testing this port helps diagnose whether connectivity issues are related to DNS failures or other network problems."
+            },
+            {
+                title: "Remote Work Setup",
+                description: "An employee working from home needs full access to their office Windows computer, including all applications and files. Which port enables this connection?",
+                correct: "3389",
+                explanation: "RDP (Port 3389) provides complete remote desktop access, allowing users to work as if they were physically at their office computer, essential for remote work scenarios."
+            },
+            {
+                title: "API Security",
+                description: "A mobile app communicates with a backend API to retrieve user data. The API requires encrypted communication to protect user privacy. Which port does the API use?",
+                correct: "443",
+                explanation: "HTTPS (Port 443) is essential for API security, encrypting data exchanged between apps and servers to protect sensitive user information from interception."
+            },
+            {
+                title: "Git Repository Access",
+                description: "A developer clones a private code repository using git over SSH for secure authentication. Which port facilitates this secure connection?",
+                correct: "22",
+                explanation: "SSH (Port 22) is commonly used for Git operations, providing secure authentication and encrypted transfer of source code to and from repositories."
+            },
+            {
+                title: "DNS Cache Poisoning Defense",
+                description: "A security team implements DNSSEC to prevent attackers from redirecting users to malicious sites. Which port carries these protected DNS queries?",
+                correct: "53",
+                explanation: "DNS (Port 53) carries both regular and DNSSEC-protected queries. DNSSEC adds cryptographic signatures to prevent cache poisoning and ensure DNS integrity."
+            },
+            {
+                title: "Corporate Email Policy",
+                description: "A company configures email clients to download messages locally for offline access and remove them from the server to save storage. Which port is used?",
+                correct: "110",
+                explanation: "POP3 (Port 110) downloads emails and typically deletes them from the server, useful for organizations wanting to minimize server storage requirements."
+            },
+            {
+                title: "Web Application Firewall",
+                description: "A WAF inspects incoming traffic to a web application, filtering malicious requests before they reach the server. Which port does it monitor for encrypted traffic?",
+                correct: "443",
+                explanation: "HTTPS (Port 443) traffic is monitored by WAFs to detect and block attacks like SQL injection and XSS while maintaining encryption for legitimate users."
+            },
+            {
+                title: "Server Monitoring Alert",
+                description: "A monitoring system detects that a critical service is unreachable. The service provides encrypted remote administration for Linux servers. Which port is down?",
+                correct: "22",
+                explanation: "SSH (Port 22) being down means administrators cannot securely access the server. This is critical as it's the primary method for secure server management."
+            },
+            {
+                title: "Email Spam Filter",
+                description: "An email security gateway scans all incoming messages for spam and malware before delivering them to user mailboxes. Which port receives these incoming messages?",
+                correct: "25",
+                explanation: "SMTP (Port 25) is where email security gateways receive incoming mail. They scan messages at this entry point before forwarding clean emails to internal mail servers."
+            },
+            {
+                title: "VPN Split Tunneling",
+                description: "A VPN is configured so that only remote desktop traffic goes through the tunnel while other traffic uses the local internet. Which port is tunneled for Windows access?",
+                correct: "3389",
+                explanation: "RDP (Port 3389) traffic is often prioritized in VPN configurations to ensure reliable remote desktop access while allowing other traffic to use local bandwidth."
+            },
+            {
+                title: "Penetration Testing",
+                description: "A security tester discovers an open port that allows unencrypted terminal access to network devices. This is flagged as a critical vulnerability. Which port is it?",
+                correct: "23",
+                explanation: "Telnet (Port 23) is a critical security vulnerability when found open. Penetration testers always flag this as it allows attackers to intercept credentials and commands."
+            },
+            {
+                title: "Cloud Storage Sync",
+                description: "A cloud backup service uses an older protocol to transfer files from client computers to cloud storage. Security auditors recommend upgrading. Which port is currently used?",
+                correct: "21",
+                explanation: "FTP (Port 21) in cloud services is outdated and insecure. Modern cloud storage should use HTTPS APIs or SFTP to ensure encrypted file transfers and protect data."
+            }
+        ];
+
+        const ports = [
+            { port: "443", name: "HTTPS" },
+            { port: "80", name: "HTTP" },
+            { port: "22", name: "SSH" },
+            { port: "23", name: "Telnet" },
+            { port: "21", name: "FTP" },
+            { port: "110", name: "POP3" },
+            { port: "143", name: "IMAP" },
+            { port: "25", name: "SMTP" },
+            { port: "53", name: "DNS" },
+            { port: "3389", name: "RDP" }
+        ];
+
+        let currentLevel = 1;
+        let score = 0;
+        let correctAnswers = 0;
+        let usedScenarios = [];
+        let currentScenario = null;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function getRandomScenario() {
+            const availableScenarios = scenarios.filter((_, index) => !usedScenarios.includes(index));
+
+            if (availableScenarios.length === 0) {
+                usedScenarios = [];
+                return scenarios[Math.floor(Math.random() * scenarios.length)];
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableScenarios.length);
+            const selectedScenario = availableScenarios[randomIndex];
+            const originalIndex = scenarios.indexOf(selectedScenario);
+            usedScenarios.push(originalIndex);
+
+            return selectedScenario;
+        }
+
+        function loadScenario() {
+            currentScenario = getRandomScenario();
+
+            document.getElementById('scenarioTitle').textContent = currentScenario.title;
+            document.getElementById('scenarioText').textContent = currentScenario.description;
+
+            const optionsGrid = document.getElementById('optionsGrid');
+            optionsGrid.innerHTML = '';
+
+            const shuffledPorts = shuffleArray(ports);
+
+            shuffledPorts.forEach(portInfo => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = `${portInfo.name} - Port ${portInfo.port}`;
+                button.onclick = () => checkAnswer(portInfo.port);
+                optionsGrid.appendChild(button);
+            });
+
+            document.getElementById('feedbackBox').classList.remove('show', 'correct', 'incorrect');
+        }
+
+        function checkAnswer(selectedPort) {
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+
+            const isCorrect = selectedPort === currentScenario.correct;
+
+            if (isCorrect) {
+                score += 100;
+                correctAnswers++;
+                feedbackBox.classList.add('correct');
+                feedbackTitle.textContent = '✓ CORRECT!';
+                feedbackText.textContent = currentScenario.explanation;
+            } else {
+                feedbackBox.classList.add('incorrect');
+                feedbackTitle.textContent = '✗ INCORRECT';
+                const correctPort = ports.find(p => p.port === currentScenario.correct);
+                feedbackText.textContent = `The correct answer was ${correctPort.name} (Port ${correctPort.port}). ${currentScenario.explanation}`;
+            }
+
+            feedbackBox.classList.add('show');
+
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('correctDisplay').textContent = correctAnswers;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = true);
+        }
+
+        function nextLevel() {
+            if (currentLevel >= 15) {
+                showGameComplete();
+                return;
+            }
+
+            currentLevel++;
+            document.getElementById('levelDisplay').textContent = currentLevel;
+
+            const progress = (currentLevel / 15) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.disabled = false);
+
+            loadScenario();
+        }
+
+        function showGameComplete() {
+            document.getElementById('gameArea').style.display = 'none';
+            const gameComplete = document.getElementById('gameComplete');
+            gameComplete.classList.add('show');
+
+            const percentage = Math.round((correctAnswers / 15) * 100);
+            let rank = '';
+
+            if (percentage >= 90) rank = 'EXPERT SECURITY ANALYST';
+            else if (percentage >= 75) rank = 'SENIOR SECURITY SPECIALIST';
+            else if (percentage >= 60) rank = 'SECURITY PROFESSIONAL';
+            else if (percentage >= 40) rank = 'JUNIOR ANALYST';
+            else rank = 'SECURITY TRAINEE';
+
+            document.getElementById('completeText').innerHTML = `
+                <strong>Final Score: ${score} points</strong><br>
+                Correct Answers: ${correctAnswers} / 15 (${percentage}%)<br><br>
+                <strong>Rank: ${rank}</strong><br><br>
+                ${percentage >= 75 ? 
+                    'Outstanding performance! You have a strong understanding of ports and protocols.' : 
+                    'Keep practicing! Review the explanations to strengthen your knowledge of network security.'}
+            `;
+        }
+
+        function restartGame() {
+            currentLevel = 1;
+            score = 0;
+            correctAnswers = 0;
+            usedScenarios = [];
+
+            document.getElementById('levelDisplay').textContent = currentLevel;
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('correctDisplay').textContent = correctAnswers;
+            document.getElementById('progressFill').style.width = '6.67%';
+
+            document.getElementById('gameComplete').classList.remove('show');
+            document.getElementById('gameArea').style.display = 'block';
+
+            loadScenario();
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', nextLevel);
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        loadScenario();
+    </script>
+</body>
+</html>
